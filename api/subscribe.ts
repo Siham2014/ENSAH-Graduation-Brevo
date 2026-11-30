@@ -4,14 +4,15 @@ interface SubscribeBody {
   firstName: string;
   lastName: string;
   email: string;
+  filiere: string;
   productName?: string;
-  productPrice?: string;
+  productPrice?: number;
   personalisationText?: string;
   consentMarketing?: boolean;
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  // En-têtes CORS
+  // CORS Headers
   res.setHeader('Access-Control-Allow-Credentials', 'true');
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS,PATCH,DELETE,POST,PUT');
@@ -36,17 +37,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       firstName,
       lastName,
       email,
+      filiere,
       productName = 'Tenue complète : toge, toque et écharpe',
-      productPrice = '50 DH',
+      productPrice = 50,
       personalisationText,
       consentMarketing = false,
     } = req.body as SubscribeBody;
 
     // 1. Validation obligatoire
-    if (!firstName?.trim() || !lastName?.trim() || !email?.trim()) {
+    if (!firstName?.trim() || !lastName?.trim() || !email?.trim() || !filiere?.trim()) {
       return res.status(400).json({
         success: false,
-        message: 'Le prénom, le nom et l\'adresse e-mail sont obligatoires.',
+        message: 'Le prénom, le nom, l\'adresse e-mail et la filière sont obligatoires.',
       });
     }
 
@@ -59,7 +61,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     const apiKey = process.env.BREVO_API_KEY;
-    const rawListId = process.env.BREVO_LIST_ID;
+    const rawListId = process.env.BREVO_LIST_ID || '3';
 
     // Si la clé API n'est pas encore enregistrée sur Vercel
     if (!apiKey) {
@@ -70,6 +72,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       });
     }
 
+    // Liste réelle 3
     const listIds: number[] = [];
     if (consentMarketing && rawListId && !isNaN(Number(rawListId))) {
       listIds.push(Number(rawListId));
@@ -77,23 +80,37 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     const cleanFirst = firstName.trim();
     const cleanLast = lastName.trim();
-    const finalPersonalisation = personalisationText?.trim() || `Ing. ${cleanFirst} ${cleanLast}`;
+    const cleanFiliere = filiere.trim();
+    const finalPersonalisation =
+      personalisationText?.trim() || `Ing. ${cleanFirst} ${cleanLast} — ENSAH — ${cleanFiliere} — 2027`;
+
+    // Attributs exacts selon les spécifications :
+    // NOM : Texte
+    // PRENOM : Texte
+    // FILIERE : Texte
+    // PRODUIT : Texte
+    // PRIX : Nombre
+    // PERSONNALISATION : Texte
+    // PROMOTION : Nombre (2027)
+    // SOURCE : Texte
+    // OPT_IN : Booléen
+    const contactAttributes: Record<string, any> = {
+      NOM: cleanLast,
+      PRENOM: cleanFirst,
+      FILIERE: cleanFiliere,
+      PRODUIT: productName,
+      PRIX: Number(productPrice) || 50,
+      PERSONNALISATION: finalPersonalisation,
+      PROMOTION: 2027,
+      SOURCE: 'Graduation Store',
+      OPT_IN: Boolean(consentMarketing),
+    };
 
     // Payload complet conforme Brevo REST API v3
     // Endpoint: POST https://api.brevo.com/v3/contacts
     const contactPayload: Record<string, any> = {
       email: email.trim().toLowerCase(),
-      attributes: {
-        FIRSTNAME: cleanFirst,
-        LASTNAME: cleanLast,
-        PERSONALISATION: finalPersonalisation,
-        FILIERE: 'TDIA',
-        PROMOTION: '2027',
-        PRODUIT: productName,
-        PRIX: productPrice,
-        SOURCE: 'Graduation Store',
-        CONSENT_MARKETING: !!consentMarketing,
-      },
+      attributes: contactAttributes,
       updateEnabled: true,
     };
 
@@ -119,11 +136,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         success: true,
         status: brevoResponse.status === 201 ? 'created' : 'updated',
         message: 'Félicitations, futur ingénieur ! Votre réservation simulée a bien été enregistrée.',
-        hasEmailWorkflow: true,
       });
     }
 
-    // Gestion de doublon contact existant
+    // Gestion du cas où le contact existe déjà (code duplicate_parameter dans Brevo)
     if (brevoData && brevoData.code === 'duplicate_parameter') {
       const updateResponse = await fetch(
         `https://api.brevo.com/v3/contacts/${encodeURIComponent(email.trim().toLowerCase())}`,
@@ -135,7 +151,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             'api-key': apiKey,
           },
           body: JSON.stringify({
-            attributes: contactPayload.attributes,
+            attributes: contactAttributes,
             listIds: listIds.length > 0 ? listIds : undefined,
           }),
         }
@@ -146,7 +162,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           success: true,
           status: 'updated',
           message: 'Félicitations, futur ingénieur ! Votre réservation simulée a bien été mise à jour.',
-          hasEmailWorkflow: true,
         });
       }
     }

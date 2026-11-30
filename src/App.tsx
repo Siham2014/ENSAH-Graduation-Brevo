@@ -37,16 +37,23 @@ const PRODUCTS: Product[] = [
   {
     id: 'echarpe',
     name: 'Écharpe personnalisée',
-    description: 'Écharpe d\'honneur satinée brodée aux mentions ENSAH TDIA 2027.',
+    description: 'Écharpe d\'honneur satinée brodée aux mentions ENSAH 2027.',
     price: 10,
     image: '/product_echarpe.svg',
   },
+];
+
+const FILIERES = [
+  { value: 'TDIA 3', label: 'Transformation Digitale & Intelligence Artificielle (TDIA 3)' },
+  { value: 'ID 3', label: 'Ingénierie des Données (ID 3)' },
+  { value: 'GI 3', label: 'Génie Informatique (GI 3)' },
 ];
 
 export function App() {
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
+  const [filiere, setFiliere] = useState('TDIA 3');
   const [selectedProductId, setSelectedProductId] = useState<string>('pack_complet');
   const [consentMarketing, setConsentMarketing] = useState(false);
 
@@ -58,9 +65,11 @@ export function App() {
 
   const selectedProduct = PRODUCTS.find((p) => p.id === selectedProductId) || PRODUCTS[0];
   const hasEnteredName = firstName.trim().length > 0 || lastName.trim().length > 0;
+  
+  // Format demandé : « Ing. Prénom Nom — ENSAH — Filière — 2027 »
   const personalisationDisplay = hasEnteredName
-    ? `Ing. ${firstName.trim() || 'Prénom'} ${lastName.trim() || 'Nom'}`
-    : 'Ing. Votre Nom';
+    ? `Ing. ${firstName.trim() || 'Prénom'} ${lastName.trim() || 'Nom'} — ENSAH — ${filiere} — 2027`
+    : `Ing. Votre Nom — ENSAH — ${filiere} — 2027`;
 
   const handleConfirmReservation = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -68,6 +77,11 @@ export function App() {
 
     if (!firstName.trim() || !lastName.trim()) {
       setFormError('Veuillez renseigner votre prénom et votre nom.');
+      return;
+    }
+
+    if (!filiere.trim()) {
+      setFormError('Veuillez sélectionner votre filière.');
       return;
     }
 
@@ -86,9 +100,10 @@ export function App() {
           firstName: firstName.trim(),
           lastName: lastName.trim(),
           email: email.trim().toLowerCase(),
+          filiere: filiere.trim(),
           productName: selectedProduct.name,
-          productPrice: `${selectedProduct.price} DH`,
-          personalisationText: `Ing. ${firstName.trim()} ${lastName.trim()}`,
+          productPrice: selectedProduct.price,
+          personalisationText: `Ing. ${firstName.trim()} ${lastName.trim()} — ENSAH — ${filiere.trim()} — 2027`,
           consentMarketing,
         }),
       });
@@ -108,7 +123,6 @@ export function App() {
           'Félicitations, futur ingénieur ! Votre réservation simulée a bien été enregistrée. Consultez votre boîte mail pour découvrir la suite.'
         );
       } else {
-        // Mode simulation pédagogique (si clé Brevo pas encore enregistrée sur Vercel)
         setIsConfiguredOnBrevo(false);
         setStatusMessage(
           'Félicitations, futur ingénieur ! Votre réservation simulée a bien été enregistrée dans l\'interface.'
@@ -117,7 +131,6 @@ export function App() {
 
       setSubmitted(true);
     } catch {
-      // Simulation pédagogique en cas d'erreur réseau
       confetti({
         particleCount: 70,
         spread: 60,
@@ -145,13 +158,12 @@ export function App() {
               alt="Logo ENSAH officiel"
               className="h-12 w-auto object-contain"
               onError={(e) => {
-                // Secours textuel propre
                 (e.target as HTMLElement).style.display = 'none';
               }}
             />
             <div className="border-l border-slate-200 pl-3">
               <span className="text-xs uppercase font-extrabold tracking-wider text-[#0E1626] block">
-                ENSAH TDIA
+                ENSAH
               </span>
               <span className="text-[11px] text-slate-500 font-medium">
                 École Nationale des Sciences Appliquées d'Al Hoceïma
@@ -162,7 +174,7 @@ export function App() {
           {/* Badge officiel de promotion */}
           <div className="hidden sm:flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0E1626] text-white text-xs font-semibold shadow-sm">
             <Sparkles className="w-3.5 h-3.5 text-[#D4AF37]" />
-            <span>Promotion 2027</span>
+            <span>ENSAH — Promotion 2027</span>
           </div>
         </div>
       </header>
@@ -178,7 +190,7 @@ export function App() {
             Réservez votre tenue de graduation
           </h1>
           <p className="text-slate-600 text-base md:text-lg font-medium">
-            Promotion 2027 — ENSAH TDIA 3
+            ENSAH — Promotion 2027
           </p>
         </section>
 
@@ -205,6 +217,10 @@ export function App() {
                 <span className="font-semibold text-slate-800">{firstName} {lastName}</span>
               </div>
               <div className="flex justify-between text-slate-500">
+                <span>Filière :</span>
+                <span className="font-semibold text-[#0E1626]">{filiere}</span>
+              </div>
+              <div className="flex justify-between text-slate-500">
                 <span>Mention brodée :</span>
                 <span className="font-semibold text-[#0E1626]">{personalisationDisplay}</span>
               </div>
@@ -219,7 +235,7 @@ export function App() {
               <div className="flex justify-between text-slate-500 border-t border-slate-200 pt-2 text-xs">
                 <span>Statut Brevo CRM :</span>
                 <span className="text-emerald-600 font-semibold">
-                  {isConfiguredOnBrevo ? 'Synchronisé en direct' : 'Enregistré (Simulation académique)'}
+                  {isConfiguredOnBrevo ? 'Synchronisé en direct (Liste ID: 3)' : 'Enregistré (Simulation académique)'}
                 </span>
               </div>
             </div>
@@ -279,6 +295,28 @@ export function App() {
                     className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0E1626] focus:bg-white text-sm transition"
                   />
                 </div>
+              </div>
+
+              {/* Menu déroulant obligatoire : Filière */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                  Filière d'ingénierie (Dernière année) *
+                </label>
+                <select
+                  required
+                  value={filiere}
+                  onChange={(e) => setFiliere(e.target.value)}
+                  className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0E1626] focus:bg-white text-sm transition cursor-pointer font-medium"
+                >
+                  {FILIERES.map((f) => (
+                    <option key={f.value} value={f.value}>
+                      {f.label}
+                    </option>
+                  ))}
+                </select>
+                <span className="text-[11px] text-slate-400 block">
+                  Cible les promotions de sortie 2027 : TDIA 3, ID 3 ou GI 3.
+                </span>
               </div>
 
               <div className="space-y-1.5">
@@ -353,7 +391,7 @@ export function App() {
                         </div>
                       </div>
 
-                      {/* Image Réaliste du Produit (Fond blanc épuré studio) */}
+                      {/* Image Réaliste du Produit */}
                       <div className="aspect-[4/3] w-full rounded-2xl bg-[#F8FAFC] border border-slate-100 overflow-hidden flex items-center justify-center p-2 mb-3">
                         <img
                           src={prod.image}
@@ -393,7 +431,7 @@ export function App() {
                   <span className="font-bold text-[#0E1626]">{personalisationDisplay}</span>
                 </div>
                 <div className="text-slate-500 font-mono text-[11px]">
-                  ENSAH — TDIA — 2027
+                  ENSAH — {filiere} — 2027
                 </div>
               </div>
             </section>
@@ -422,6 +460,12 @@ export function App() {
                     </span>
                   </div>
                   <div>
+                    <span className="text-slate-400 block">Filière sélectionnée :</span>
+                    <span className="font-semibold text-[#0E1626] text-sm">
+                      {filiere}
+                    </span>
+                  </div>
+                  <div>
                     <span className="text-slate-400 block">E-mail :</span>
                     <span className="font-semibold text-slate-800 text-sm truncate block">
                       {email.trim() || 'À renseigner'}
@@ -433,11 +477,19 @@ export function App() {
                       {selectedProduct.name}
                     </span>
                   </div>
-                  <div>
-                    <span className="text-slate-400 block">Total de la simulation :</span>
-                    <span className="font-extrabold text-[#D4AF37] text-lg">
-                      {selectedProduct.price} DH
-                    </span>
+                  <div className="sm:col-span-2 border-t border-slate-200/80 pt-2 flex items-center justify-between">
+                    <div>
+                      <span className="text-slate-400 block">Personnalisation :</span>
+                      <span className="font-mono text-xs text-[#0E1626] font-bold">
+                        {personalisationDisplay}
+                      </span>
+                    </div>
+                    <div className="text-right">
+                      <span className="text-slate-400 block text-[11px]">Total simulation</span>
+                      <span className="font-extrabold text-[#D4AF37] text-lg">
+                        {selectedProduct.price} DH
+                      </span>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -504,7 +556,7 @@ export function App() {
           </div>
 
           <div className="text-center sm:text-right text-[11px]">
-            Projet pédagogique — ENSAH TDIA 3 • Intégration Brevo REST API v3
+            Projet pédagogique — ENSAH (TDIA 3 • ID 3 • GI 3) • Intégration Brevo REST API v3
           </div>
         </div>
       </footer>
