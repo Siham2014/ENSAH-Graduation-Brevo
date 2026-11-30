@@ -280,7 +280,7 @@ export function App() {
                   <input
                     type="text"
                     required
-                    placeholder="Ex: Siham"
+                    placeholder="Votre prénom"
                     value={firstName}
                     onChange={(e) => setFirstName(e.target.value)}
                     className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0E1626] focus:bg-white text-sm transition"
@@ -292,7 +292,7 @@ export function App() {
                   <input
                     type="text"
                     required
-                    placeholder="Ex: Al Yassoul"
+                    placeholder="Votre nom de famille"
                     value={lastName}
                     onChange={(e) => setLastName(e.target.value)}
                     className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0E1626] focus:bg-white text-sm transition"
@@ -327,7 +327,7 @@ export function App() {
                 <input
                   type="email"
                   required
-                  placeholder="votre-email@exemple.com"
+                  placeholder="Votre adresse e-mail"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0E1626] focus:bg-white text-sm transition"
