@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, ShieldCheck, Sparkles, Loader2, Award, ArrowRight } from 'lucide-react';
+import { Check, ShieldCheck, Sparkles, Loader2, Award, ArrowRight, Info, AlertCircle } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
 interface Product {
@@ -55,12 +55,13 @@ export function App() {
   const [email, setEmail] = useState('');
   const [filiere, setFiliere] = useState('TDIA 3');
   const [selectedProductId, setSelectedProductId] = useState<string>('pack_complet');
+  
+  // Case décochée par défaut
   const [consentMarketing, setConsentMarketing] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [statusMessage, setStatusMessage] = useState('');
-  const [isConfiguredOnBrevo, setIsConfiguredOnBrevo] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
   const selectedProduct = PRODUCTS.find((p) => p.id === selectedProductId) || PRODUCTS[0];
@@ -74,6 +75,12 @@ export function App() {
   const handleConfirmReservation = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
+
+    // Contrôle strict du consentement obligatoire
+    if (!consentMarketing) {
+      setFormError('Pour participer à notre expérience pédagogique et recevoir les e-mails de démonstration, veuillez donner votre accord.');
+      return;
+    }
 
     if (!firstName.trim() || !lastName.trim()) {
       setFormError('Veuillez renseigner votre prénom et votre nom.');
@@ -104,12 +111,21 @@ export function App() {
           productName: selectedProduct.name,
           productPrice: selectedProduct.price,
           personalisationText: `Ing. ${firstName.trim()} ${lastName.trim()} — ENSAH — ${filiere.trim()} — 2027`,
-          consentMarketing,
+          consentMarketing: true,
         }),
       });
 
       const data = await response.json();
 
+      // Règle stricte : Ne jamais afficher une confirmation de réussite si la synchronisation échoue
+      if (!response.ok || !data.success) {
+        setFormError(
+          data.message || 'La synchronisation avec Brevo a échoué. Veuillez vérifier la configuration de votre clé API Brevo.'
+        );
+        return;
+      }
+
+      // Succès réel Brevo
       confetti({
         particleCount: 90,
         spread: 75,
@@ -117,30 +133,14 @@ export function App() {
         colors: ['#0E1626', '#D4AF37', '#FFF0BE', '#2563EB'],
       });
 
-      if (response.ok && data.success) {
-        setIsConfiguredOnBrevo(true);
-        setStatusMessage(
-          'Félicitations, futur ingénieur ! Votre réservation simulée a bien été enregistrée. Consultez votre boîte mail pour découvrir la suite.'
-        );
-      } else {
-        setIsConfiguredOnBrevo(false);
-        setStatusMessage(
-          'Félicitations, futur ingénieur ! Votre réservation simulée a bien été enregistrée dans l\'interface.'
-        );
-      }
-
-      setSubmitted(true);
-    } catch {
-      confetti({
-        particleCount: 70,
-        spread: 60,
-        origin: { y: 0.6 },
-      });
-      setIsConfiguredOnBrevo(false);
       setStatusMessage(
-        'Félicitations, futur ingénieur ! Votre réservation simulée a bien été enregistrée dans l\'interface.'
+        'Félicitations, futur ingénieur ! Votre réservation simulée a bien été enregistrée. Consultez votre boîte mail pour découvrir la suite.'
       );
       setSubmitted(true);
+    } catch (err: any) {
+      setFormError(
+        'Impossible de contacter le serveur de synchronisation Brevo. La confirmation ne peut pas être validée.'
+      );
     } finally {
       setLoading(false);
     }
@@ -183,8 +183,9 @@ export function App() {
       <main className="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 py-10 md:py-14 space-y-12">
         {/* TITRE ACCROCHEUR & INTRODUCTION */}
         <section className="text-center space-y-3 max-w-2xl mx-auto">
+          {/* Remplacement exact : Graduation Store — Projet pédagogique */}
           <div className="inline-block px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold tracking-wide uppercase">
-            Graduation Store Officiel
+            Graduation Store — Projet pédagogique
           </div>
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-[#0E1626] tracking-tight">
             Réservez votre tenue de graduation
@@ -195,7 +196,7 @@ export function App() {
         </section>
 
         {submitted ? (
-          /* MESSAGE DE CONFIRMATION SUCCÈS */
+          /* MESSAGE DE CONFIRMATION SUCCÈS (UNIQUEMENT APRÈS RÉUSSITE RÉELLE BREVO) */
           <div className="bg-white border-2 border-[#D4AF37] rounded-3xl p-8 sm:p-12 text-center shadow-xl space-y-6 max-w-2xl mx-auto animate-fade-in">
             <div className="w-20 h-20 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200 mx-auto flex items-center justify-center">
               <Check className="w-10 h-10 stroke-[2.5]" />
@@ -235,7 +236,7 @@ export function App() {
               <div className="flex justify-between text-slate-500 border-t border-slate-200 pt-2 text-xs">
                 <span>Statut Brevo CRM :</span>
                 <span className="text-emerald-600 font-semibold">
-                  {isConfiguredOnBrevo ? 'Synchronisé en direct (Liste ID: 3)' : 'Enregistré (Simulation académique)'}
+                  Synchronisé en direct avec Brevo (Liste 3)
                 </span>
               </div>
             </div>
@@ -243,6 +244,7 @@ export function App() {
             <button
               onClick={() => {
                 setSubmitted(false);
+                setConsentMarketing(false);
               }}
               className="text-xs text-slate-500 hover:text-slate-800 underline transition cursor-pointer"
             >
@@ -260,14 +262,15 @@ export function App() {
                 <div>
                   <h2 className="text-lg font-bold text-[#0E1626]">Vos informations</h2>
                   <p className="text-xs text-slate-500">
-                    Saisissez vos coordonnées pour personnaliser votre tenue.
+                    Saisissez vos coordonnées pour personnaliser votre tenue en direct.
                   </p>
                 </div>
               </div>
 
               {formError && (
-                <div className="p-3.5 bg-red-50 border border-red-200 rounded-xl text-red-700 text-xs font-medium">
-                  {formError}
+                <div className="p-4 bg-red-50 border border-red-200 rounded-xl text-red-700 text-xs font-semibold flex items-start gap-2.5">
+                  <AlertCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
+                  <span>{formError}</span>
                 </div>
               )}
 
@@ -330,12 +333,12 @@ export function App() {
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0E1626] focus:bg-white text-sm transition"
                 />
                 <span className="text-[11px] text-slate-400 block">
-                  Indispensable pour recevoir les communications et le suivi de votre réservation sur Brevo.
+                  Nécessaire si vous souhaitez recevoir les e-mails de test envoyés par Brevo.
                 </span>
               </div>
             </section>
 
-            {/* ÉTAPE 2 : SÉLECTION DE LA TENUE (Affichage des 4 cartes produits) */}
+            {/* ÉTAPE 2 : SÉLECTION DE LA TENUE (Découverte et personnalisation libres pour tous) */}
             <section className="space-y-6">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
@@ -345,7 +348,7 @@ export function App() {
                   <div>
                     <h2 className="text-lg font-bold text-[#0E1626]">Choisissez votre tenue</h2>
                     <p className="text-xs text-slate-500">
-                      Sélectionnez l'option souhaitée pour la cérémonie.
+                      Vous pouvez découvrir et personnaliser votre tenue librement en temps réel.
                     </p>
                   </div>
                 </div>
@@ -494,31 +497,44 @@ export function App() {
                 </div>
               </div>
 
-              {/* Case de consentement NON cochée par défaut */}
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+              {/* Case de consentement OBLIGATOIRE (décochée par défaut) */}
+              <div className={`p-4 rounded-2xl border transition-colors space-y-2.5 ${
+                consentMarketing ? 'bg-emerald-50/40 border-emerald-300' : 'bg-slate-50 border-slate-200'
+              }`}>
                 <label className="flex items-start gap-3 cursor-pointer select-none">
                   <input
                     type="checkbox"
                     checked={consentMarketing}
-                    onChange={(e) => setConsentMarketing(e.target.checked)}
-                    className="mt-1 h-4 w-4 rounded border-slate-300 text-[#0E1626] focus:ring-[#0E1626] cursor-pointer"
+                    onChange={(e) => {
+                      setConsentMarketing(e.target.checked);
+                      if (e.target.checked) setFormError(null);
+                    }}
+                    className="mt-1 h-4 w-4 rounded border-slate-300 text-[#0E1626] focus:ring-[#0E1626] cursor-pointer accent-[#0E1626]"
                   />
-                  <span className="text-xs text-slate-600 leading-relaxed">
+                  <span className="text-xs text-slate-700 leading-relaxed font-medium">
                     J'accepte de recevoir les e-mails de démonstration de cette expérience pédagogique (Bienvenue, rappel et offres) envoyés via le CRM <strong>Brevo</strong>.
                   </span>
                 </label>
+
+                {/* Message informatif conditionnel lorsque la case n'est pas cochée */}
+                {!consentMarketing && (
+                  <div className="flex items-center gap-2 text-[11px] text-amber-700 bg-amber-50/80 px-3 py-2 rounded-xl border border-amber-200/70">
+                    <Info className="w-3.5 h-3.5 shrink-0 text-amber-600" />
+                    <span>Pour participer à notre expérience pédagogique et recevoir les e-mails de démonstration, veuillez donner votre accord.</span>
+                  </div>
+                )}
               </div>
 
-              {/* CTA Unique, Visible et Attractif */}
+              {/* CTA Désactivé tant que la case n'est pas cochée */}
               <button
                 type="submit"
-                disabled={loading}
-                className="w-full py-4 px-6 rounded-2xl bg-[#0E1626] hover:bg-[#1A2640] text-white font-bold text-sm tracking-wide shadow-xl shadow-[#0E1626]/15 hover:scale-[1.01] active:scale-[0.99] transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                disabled={loading || !consentMarketing}
+                className="w-full py-4 px-6 rounded-2xl bg-[#0E1626] hover:bg-[#1A2640] text-white font-bold text-sm tracking-wide shadow-xl shadow-[#0E1626]/15 hover:scale-[1.01] active:scale-[0.99] transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:hover:bg-[#0E1626]"
               >
                 {loading ? (
                   <>
                     <Loader2 className="w-5 h-5 animate-spin text-[#D4AF37]" />
-                    <span>Enregistrement en cours...</span>
+                    <span>Synchronisation Brevo en cours...</span>
                   </>
                 ) : (
                   <>

@@ -44,11 +44,19 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       consentMarketing = false,
     } = req.body as SubscribeBody;
 
-    // 1. Validation obligatoire
+    // 1. Validation obligatoire des champs
     if (!firstName?.trim() || !lastName?.trim() || !email?.trim() || !filiere?.trim()) {
       return res.status(400).json({
         success: false,
         message: 'Le prénom, le nom, l\'adresse e-mail et la filière sont obligatoires.',
+      });
+    }
+
+    // 2. Vérification obligatoire du consentement côté backend
+    if (!consentMarketing) {
+      return res.status(400).json({
+        success: false,
+        message: 'Pour participer à notre expérience pédagogique et recevoir les e-mails de démonstration, veuillez donner votre accord.',
       });
     }
 
@@ -68,13 +76,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(503).json({
         success: false,
         configured: false,
-        message: 'Clé API Brevo (BREVO_API_KEY) non configurée pour l\'instant sur le serveur Vercel.',
+        message: 'Clé API Brevo non configurée sur le serveur. La synchronisation ne peut pas aboutir.',
       });
     }
 
     // Liste réelle 3
     const listIds: number[] = [];
-    if (consentMarketing && rawListId && !isNaN(Number(rawListId))) {
+    if (rawListId && !isNaN(Number(rawListId))) {
       listIds.push(Number(rawListId));
     }
 
@@ -84,16 +92,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const finalPersonalisation =
       personalisationText?.trim() || `Ing. ${cleanFirst} ${cleanLast} — ENSAH — ${cleanFiliere} — 2027`;
 
-    // Attributs exacts selon les spécifications :
-    // NOM : Texte
-    // PRENOM : Texte
-    // FILIERE : Texte
-    // PRODUIT : Texte
-    // PRIX : Nombre
-    // PERSONNALISATION : Texte
-    // PROMOTION : Nombre (2027)
-    // SOURCE : Texte
-    // OPT_IN : Booléen
+    // Attributs exacts Brevo
     const contactAttributes: Record<string, any> = {
       NOM: cleanLast,
       PRENOM: cleanFirst,
@@ -103,11 +102,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       PERSONNALISATION: finalPersonalisation,
       PROMOTION: 2027,
       SOURCE: 'Graduation Store',
-      OPT_IN: Boolean(consentMarketing),
+      OPT_IN: true,
     };
 
-    // Payload complet conforme Brevo REST API v3
-    // Endpoint: POST https://api.brevo.com/v3/contacts
     const contactPayload: Record<string, any> = {
       email: email.trim().toLowerCase(),
       attributes: contactAttributes,
@@ -118,7 +115,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       contactPayload.listIds = listIds;
     }
 
-    // Appel direct sécurisé vers Brevo
+    // Appel direct sécurisé vers Brevo REST API v3
     const brevoResponse = await fetch('https://api.brevo.com/v3/contacts', {
       method: 'POST',
       headers: {
@@ -139,7 +136,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       });
     }
 
-    // Gestion du cas où le contact existe déjà (code duplicate_parameter dans Brevo)
+    // Gestion du cas de doublon dans Brevo
     if (brevoData && brevoData.code === 'duplicate_parameter') {
       const updateResponse = await fetch(
         `https://api.brevo.com/v3/contacts/${encodeURIComponent(email.trim().toLowerCase())}`,
