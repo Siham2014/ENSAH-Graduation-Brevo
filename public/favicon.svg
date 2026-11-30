@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F9ECC2" />
+      <stop offset="50%" stop-color="#D4AF37" />
+      <stop offset="100%" stop-color="#99771A" />
+    </linearGradient>
+  </defs>
+  <circle cx="50" cy="50" r="48" fill="#0D0E11" stroke="url(#goldGrad)" stroke-width="2.5" />
+  <!-- Graduation cap icon -->
+  <polygon points="50,26 80,40 50,54 20,40" fill="url(#goldGrad)" />
+  <path d="M30 46 v14 c0 8 9 14 20 14 s20 -6 20 -14 V46" fill="none" stroke="url(#goldGrad)" stroke-width="2.5" stroke-linecap="round" />
+  <path d="M74 43 v18" fill="none" stroke="#FAF7F2" stroke-width="2" />
+  <circle cx="74" cy="62" r="3" fill="#FAF7F2" />
+</svg>
