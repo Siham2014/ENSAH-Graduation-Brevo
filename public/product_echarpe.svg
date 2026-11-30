@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <radialGradient id="sashBg" cx="50%" cy="40%" r="65%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="65%" stop-color="#F4F6F9" />
+      <stop offset="100%" stop-color="#DFE5EE" />
+    </radialGradient>
+
+    <!-- Rich Silky Gold Gradient for Sash Ribbons -->
+    <linearGradient id="sashSatin" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF5D1" />
+      <stop offset="25%" stop-color="#E5C158" />
+      <stop offset="60%" stop-color="#D4AF37" />
+      <stop offset="85%" stop-color="#B38B12" />
+      <stop offset="100%" stop-color="#805F04" />
+    </linearGradient>
+
+    <linearGradient id="sashTrimNavy" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0E1626" />
+      <stop offset="50%" stop-color="#1E2A47" />
+      <stop offset="100%" stop-color="#090E18" />
+    </linearGradient>
+
+    <filter id="sashShadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="22" stdDeviation="24" flood-color="#0A1224" flood-opacity="0.18" />
+    </filter>
+  </defs>
+
+  <!-- Studio Background -->
+  <rect width="800" height="600" fill="url(#sashBg)" />
+  <ellipse cx="400" cy="545" rx="300" ry="22" fill="#D3DBE6" opacity="0.6" filter="blur(7px)" />
+
+  <!-- SASH RIBBON (ÉCHARPE V-STOLE) -->
+  <g filter="url(#sashShadow)">
+    <!-- Back Neck Curve -->
+    <path d="M 310 110 Q 400 60 490 110 Q 400 95 310 110 Z" fill="#9E7808" />
+
+    <!-- Left Lapel Band (Broad Silk Stole) -->
+    <path d="M 310 110 Q 260 250 270 480 L 360 480 Q 350 250 390 135 Z" fill="url(#sashSatin)" />
+    <!-- Left Navy Edge Trim (Outer) -->
+    <path d="M 310 110 Q 260 250 270 480 L 278 480 Q 268 250 318 110 Z" fill="url(#sashTrimNavy)" />
+    <!-- Left Navy Edge Trim (Inner) -->
+    <path d="M 382 135 Q 342 250 352 480 L 360 480 Q 350 250 390 135 Z" fill="url(#sashTrimNavy)" />
+
+    <!-- Right Lapel Band -->
+    <path d="M 490 110 Q 540 250 530 480 L 440 480 Q 450 250 410 135 Z" fill="url(#sashSatin)" />
+    <!-- Right Navy Edge Trim (Outer) -->
+    <path d="M 490 110 Q 540 250 530 480 L 522 480 Q 532 250 482 110 Z" fill="url(#sashTrimNavy)" />
+    <!-- Right Navy Edge Trim (Inner) -->
+    <path d="M 418 135 Q 458 250 448 480 L 440 480 Q 450 250 410 135 Z" fill="url(#sashTrimNavy)" />
+
+    <!-- Neck Point Join -->
+    <path d="M 390 135 Q 400 148 410 135 Z" fill="#AA820A" />
+
+    <!-- Left Tassel Fringes (Gold Thread at bottom) -->
+    <g stroke="#9E7808" stroke-width="2.5">
+      <line x1="275" y1="480" x2="275" y2="520" />
+      <line x1="285" y1="480" x2="285" y2="520" stroke="#FFF5D1" />
+      <line x1="295" y1="480" x2="295" y2="520" />
+      <line x1="305" y1="480" x2="305" y2="520" stroke="#FFF5D1" />
+      <line x1="315" y1="480" x2="315" y2="520" />
+      <line x1="325" y1="480" x2="325" y2="520" stroke="#FFF5D1" />
+      <line x1="335" y1="480" x2="335" y2="520" />
+      <line x1="345" y1="480" x2="345" y2="520" stroke="#FFF5D1" />
+      <line x1="355" y1="480" x2="355" y2="520" />
+    </g>
+
+    <!-- Right Tassel Fringes -->
+    <g stroke="#9E7808" stroke-width="2.5">
+      <line x1="445" y1="480" x2="445" y2="520" />
+      <line x1="455" y1="480" x2="455" y2="520" stroke="#FFF5D1" />
+      <line x1="465" y1="480" x2="465" y2="520" />
+      <line x1="475" y1="480" x2="475" y2="520" stroke="#FFF5D1" />
+      <line x1="485" y1="480" x2="485" y2="520" />
+      <line x1="495" y1="480" x2="495" y2="520" stroke="#FFF5D1" />
+      <line x1="505" y1="480" x2="505" y2="520" />
+      <line x1="515" y1="480" x2="515" y2="520" stroke="#FFF5D1" />
+      <line x1="525" y1="480" x2="525" y2="520" />
+    </g>
+
+    <!-- Embroidered Crest on Left Side -->
+    <g transform="translate(290, 260)">
+      <rect x="0" y="0" width="50" height="50" rx="10" fill="#0E1626" />
+      <text x="25" y="24" fill="#D4AF37" font-family="'Cinzel', Georgia, serif" font-size="12" font-weight="bold" text-anchor="middle">ENSA</text>
+      <text x="25" y="38" fill="#FFF5D1" font-family="'Inter', sans-serif" font-size="9" font-weight="bold" text-anchor="middle">AL HOCEIMA</text>
+    </g>
+
+    <!-- Embroidered TDIA & 2027 on Right Side -->
+    <g transform="translate(460, 260)">
+      <rect x="0" y="0" width="50" height="50" rx="10" fill="#0E1626" />
+      <text x="25" y="24" fill="#D4AF37" font-family="'Inter', sans-serif" font-size="13" font-weight="900" text-anchor="middle">TDIA</text>
+      <text x="25" y="38" fill="#FFF5D1" font-family="'Inter', sans-serif" font-size="10" font-weight="800" text-anchor="middle">2027</text>
+    </g>
+  </g>
+</svg>

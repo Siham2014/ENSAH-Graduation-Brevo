@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <radialGradient id="capBg" cx="50%" cy="40%" r="65%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="65%" stop-color="#F4F6F9" />
+      <stop offset="100%" stop-color="#DFE5EE" />
+    </radialGradient>
+    <linearGradient id="capVelvet" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#243354" />
+      <stop offset="40%" stop-color="#10192A" />
+      <stop offset="100%" stop-color="#060910" />
+    </linearGradient>
+    <linearGradient id="goldCapGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF3C4" />
+      <stop offset="40%" stop-color="#D4AF37" />
+      <stop offset="80%" stop-color="#A57F07" />
+      <stop offset="100%" stop-color="#E5C158" />
+    </linearGradient>
+    <filter id="capDropShadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="28" stdDeviation="24" flood-color="#081022" flood-opacity="0.22" />
+    </filter>
+  </defs>
+
+  <!-- Studio Background -->
+  <rect width="800" height="600" fill="url(#capBg)" />
+  <!-- Realistic Base Pedestal Shadow -->
+  <ellipse cx="400" cy="510" rx="280" ry="24" fill="#CCD6E4" opacity="0.7" filter="blur(8px)" />
+
+  <g filter="url(#capDropShadow)">
+    <!-- 1. Cap Skull Band Base -->
+    <path d="M 270 270 C 270 380 530 380 530 270 L 530 320 C 530 420 270 420 270 320 Z" fill="#0A0F1A" stroke="#253556" stroke-width="2" />
+
+    <!-- Skull Cap Inner Band Fold -->
+    <path d="M 285 315 C 285 390 515 390 515 315" fill="none" stroke="url(#goldCapGrad)" stroke-width="3" stroke-dasharray="6 3" />
+
+    <!-- 2. The Mortarboard Diamond Top -->
+    <!-- Center (400, 240) | Top (400, 90) | Right (680, 215) | Bottom (400, 310) | Left (120, 215) -->
+    <polygon points="400,90 680,210 400,320 120,210" fill="url(#capVelvet)" stroke="#3E4F73" stroke-width="2.5" />
+
+    <!-- Mortarboard 3D Edge Beveling -->
+    <polygon points="120,210 400,320 400,336 120,226" fill="#090E17" stroke="#253556" stroke-width="1.5" />
+    <polygon points="400,320 680,210 680,226 400,336" fill="#182338" stroke="#253556" stroke-width="1.5" />
+
+    <!-- 3. Central Cap Button with Gold Ring -->
+    <ellipse cx="400" cy="205" rx="14" ry="8" fill="url(#goldCapGrad)" stroke="#FFF5CC" stroke-width="1.5" />
+
+    <!-- 4. Luxurious Golden Tassel Drape -->
+    <!-- Cord curving down to right edge -->
+    <path d="M 400 205 Q 490 215 570 270 Q 640 320 620 420" fill="none" stroke="url(#goldCapGrad)" stroke-width="6" stroke-linecap="round" />
+
+    <!-- Tassel Ring Clip -->
+    <ellipse cx="620" cy="420" rx="9" ry="5" fill="#FFE894" stroke="#A8810A" stroke-width="1" />
+
+    <!-- Golden Tassel Hair / Franges -->
+    <polygon points="610,420 630,420 645,510 595,510" fill="url(#goldCapGrad)" />
+    <!-- Fine fringe lines -->
+    <line x1="602" y1="430" x2="600" y2="510" stroke="#FFF5CC" stroke-width="1" />
+    <line x1="610" y1="430" x2="612" y2="510" stroke="#A8810A" stroke-width="1" />
+    <line x1="618" y1="430" x2="620" y2="510" stroke="#FFF5CC" stroke-width="1" />
+    <line x1="626" y1="430" x2="628" y2="510" stroke="#A8810A" stroke-width="1" />
+    <line x1="634" y1="430" x2="638" y2="510" stroke="#FFF5CC" stroke-width="1" />
+  </g>
+</svg>

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <radialGradient id="togeBg" cx="50%" cy="40%" r="65%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="65%" stop-color="#F4F6F9" />
+      <stop offset="100%" stop-color="#DFE5EE" />
+    </radialGradient>
+    <linearGradient id="togeNavy" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#243356" />
+      <stop offset="35%" stop-color="#121C30" />
+      <stop offset="100%" stop-color="#060A12" />
+    </linearGradient>
+    <linearGradient id="togeNavyFold" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#090E18" />
+      <stop offset="50%" stop-color="#1E2A47" />
+      <stop offset="100%" stop-color="#070C14" />
+    </linearGradient>
+    <linearGradient id="togeGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF3C4" />
+      <stop offset="50%" stop-color="#D4AF37" />
+      <stop offset="100%" stop-color="#9E7808" />
+    </linearGradient>
+    <filter id="togeShadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="20" stdDeviation="22" flood-color="#0B132B" flood-opacity="0.16" />
+    </filter>
+  </defs>
+
+  <!-- Studio Background -->
+  <rect width="800" height="600" fill="url(#togeBg)" />
+  <ellipse cx="400" cy="555" rx="320" ry="22" fill="#D3DBE6" opacity="0.6" filter="blur(6px)" />
+
+  <!-- Wooden Luxury Hanger -->
+  <path d="M 400 90 Q 400 65 415 65 Q 430 65 430 80 Q 430 95 400 105" fill="none" stroke="url(#togeGold)" stroke-width="4" stroke-linecap="round" />
+  <path d="M 290 150 Q 400 125 510 150 L 515 160 Q 400 135 285 160 Z" fill="#8B5A2B" stroke="#5C3A1E" stroke-width="1.5" />
+
+  <!-- TOGE (GOWN) -->
+  <g filter="url(#togeShadow)">
+    <!-- Main Body Flared Drape -->
+    <path d="M 330 155 Q 400 170 470 155 L 565 520 Q 400 545 235 520 Z" fill="url(#togeNavy)" />
+
+    <!-- Left Flared Sleeve with deep shadow -->
+    <path d="M 330 155 Q 220 200 180 390 Q 230 425 270 360 L 305 240 Z" fill="url(#togeNavyFold)" />
+    <!-- Right Flared Sleeve -->
+    <path d="M 470 155 Q 580 200 620 390 Q 570 425 530 360 L 495 240 Z" fill="url(#togeNavyFold)" />
+
+    <!-- Satin Yoke / V-Neck Lapel -->
+    <path d="M 350 155 Q 400 240 450 155 L 435 155 Q 400 220 365 155 Z" fill="url(#togeGold)" />
+
+    <!-- Center Zipper Line & Fine Velvet Pleats -->
+    <path d="M 388 165 L 388 525 L 412 525 L 412 165 Z" fill="#090E17" opacity="0.95" />
+    <line x1="400" y1="165" x2="400" y2="525" stroke="#253457" stroke-width="2.5" />
+
+    <!-- Front Vertical Piping Trim Gold -->
+    <line x1="388" y1="165" x2="388" y2="525" stroke="url(#togeGold)" stroke-width="1.5" opacity="0.8" />
+    <line x1="412" y1="165" x2="412" y2="525" stroke="url(#togeGold)" stroke-width="1.5" opacity="0.8" />
+
+    <!-- Bottom Hem Accent -->
+    <path d="M 235 518 Q 400 543 565 518 L 565 524 Q 400 549 235 524 Z" fill="url(#togeGold)" />
+  </g>
+</svg>
